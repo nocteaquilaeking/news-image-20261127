@@ -373,12 +373,22 @@ function drawWire() {
   const cols = [[], [], []];
   WIRE.forEach((b, i) => cols[i % 3].push(b));
   const xs = [28, 353, 678];
+  // Justify every column to the same bottom edge (yT) so the wire fills
+  // the page down to the ticker: the leftover space becomes inter-item
+  // spacing, spread evenly inside each column. Text is untouched.
+  const y0 = 594, yT = 934, baseGap = 8;
   cols.forEach((col, ci) => {
-    let y = 594;
-    for (const [tag, body] of col) {
+    const lines = col.map(([, body]) => wrap(body, 310, 1).length);
+    const natural = lines.reduce((s, l) => s + 10 + l * 9, 0) + (col.length - 1) * baseGap;
+    const extra = yT - y0 - natural;
+    const per = Math.floor(extra / (col.length - 1));
+    const rem = extra % (col.length - 1);
+    let y = y0;
+    col.forEach(([tag, body], i) => {
       drawText(xs[ci], y, tag, 1, RED);
-      y = block(xs[ci], y + 10, body, 310, 1, INK, 2) + 8;
-    }
+      y = block(xs[ci], y + 10, body, 310, 1, INK, 2);
+      if (i < col.length - 1) y += baseGap + per + (i < rem ? 1 : 0);
+    });
   });
 }
 
@@ -395,10 +405,10 @@ function drawTickerFooter() {
     "EVERY US CHILD TO GET TWO SPACEX SHARES",
   ];
   const s = "ALSO TODAY: " + items.join(" \u2022 ");
-  block(28, 928, s, 968, 1, INK, 2);
-  hline(28, 962, 968, INK, 1);
+  block(28, 946, s, 968, 1, INK, 2);
+  hline(28, 980, 968, INK, 1);
   const f = "DRAWN BY A PROGRAM IN ONE FILE \u00B7 SOURCES: THE DAY'S WIRES, 27 NOV 2026 \u00B7 NO PHOTOGRAPHS";
-  drawText((W - textW(f, 1)) / 2, 974, f, 1, GREY);
+  drawText((W - textW(f, 1)) / 2, 992, f, 1, GREY);
 }
 
 // ---- Main (Pass 1: masthead + lead + right rail only) ----
